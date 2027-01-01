@@ -1,0 +1,17 @@
+{
+  "topic": "How to make puzzle game with chatgpt",
+  "language": "Hinglish",
+  "fps": 60,
+  "blur_active": true,
+  "approve_render": false,
+  "events": [
+    {
+      "type": "start",
+      "t": 1798784525557
+    },
+    {
+      "type": "blur_on",
+      "t": 1798784545096
+    }
+  ]
+}
