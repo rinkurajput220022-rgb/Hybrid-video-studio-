@@ -1,1 +1,9 @@
+{
+  "appId": "com.hybrid.videostudio",
+  "appName": "Hybrid Studio",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
 
