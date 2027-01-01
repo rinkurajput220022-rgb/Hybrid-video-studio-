@@ -4,40 +4,63 @@ on:
   workflow_dispatch:
     inputs:
       stage:
-        description: 'preview or final'
+        description: 'Render stage (preview or final)'
         required: true
         default: 'preview'
+        type: choice
+        options:
+          - preview
+          - final
+
+concurrency:
+  group: render-video-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   render:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-      - name: Checkout repo
+      - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Validate job.json
+        run: |
+          test -f job.json
+          python3 -m json.tool job.json > /dev/null
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+          cache: 'pip'
 
-      - name: Install system & Python tools
+      - name: Install system packages
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg tesseract-ocr
-          python3 -m pip install -q --upgrade pip
-          python3 -m pip install -q playwright pillow pytesseract edge-tts
+
+      - name: Install Python packages
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install playwright pillow pytesseract edge-tts
+
+      - name: Install Playwright Chromium and dependencies
+        run: |
           python3 -m playwright install --with-deps chromium
 
-      - name: Run video render script
+      - name: Run video automation script
         env:
+          JOB_FILE: job.json
           RENDER_STAGE: ${{ inputs.stage }}
         run: |
-          if [ -f render.py ]; then
+          if [ -f render_video.py ]; then
+            python3 render_video.py
+          elif [ -f render.py ]; then
             python3 render.py
-          elif [ -f script.py ]; then
-            python3 script.py
           else
-            echo "render.py या script.py नहीं मिली, रेपो की फ़ाइलें देखें:"
+            echo "Error: render_video.py या render.py नहीं मिली।"
             ls -la
             exit 1
           fi
@@ -46,9 +69,8 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: rendered-video-${{ inputs.stage }}
+          name: video-${{ inputs.stage }}-${{ github.run_number }}
           path: |
+            out/*.mp4
             *.mp4
-            output/
-            preview/
           if-no-files-found: ignore
