@@ -34,17 +34,12 @@ jobs:
               ],
           }
 
-          if not job_path.exists():
+          if not job_path.exists() or not job_path.read_text(encoding="utf-8").strip():
               job_path.write_text(json.dumps(embedded_job, indent=2) + "\n", encoding="utf-8")
-              print("job.json was missing; wrote embedded job.json")
+              print("job.json created from embedded backup.")
           else:
-              raw = job_path.read_text(encoding="utf-8").strip()
-              if not raw:
-                  job_path.write_text(json.dumps(embedded_job, indent=2) + "\n", encoding="utf-8")
-                  print("job.json was empty; wrote embedded job.json")
-              else:
-                  parsed = json.loads(raw)
-                  print("Loaded job.json:", parsed)
+              parsed = json.loads(job_path.read_text(encoding="utf-8"))
+              print("Loaded job.json:", parsed)
           EOF
 
       - name: Install system & Python tools
